@@ -1,0 +1,150 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>TxB Technologies - Manager</title>
+<link rel="icon" href="logo.jpg">
+<style>
+*{box-sizing:border-box;font-family:Arial,sans-serif}body{margin:0;background:#f4f6f5;padding:14px}
+header{background:linear-gradient(135deg,#0c5a2e,#159947);border-bottom:6px solid #f5820b;border-radius:16px;padding:20px;color:#fff}
+.headrow{display:flex;align-items:center;gap:16px;flex-wrap:wrap}
+.badge{background:#fff;border-radius:14px;width:150px;height:112px;display:flex;align-items:center;justify-content:center;overflow:hidden;padding:6px}
+.badge img{width:100%;height:100%;object-fit:contain;display:block}
+h1{margin:0;font-size:26px;letter-spacing:.5px}.slogan{color:#a7f3c7;font-style:italic;font-size:16px;margin:4px 0}.sub2{color:#d1fae5;font-size:13px;margin:0}
+button{border:0;border-radius:10px;padding:10px 14px;font-weight:bold;cursor:pointer}
+.add{background:#f5820b;color:#fff;font-size:15px;padding:13px 22px;margin-left:auto}.veh{background:#e8f7ee;color:#159947}.edit{background:#e0f2fe;color:#0369a1}.pay{background:#dcfce7;color:#166534}.pdf{background:#25d366;color:#fff}.lockbtn{background:rgba(255,255,255,.2);color:#fff}.sm{padding:6px 10px;font-size:12px}
+.tabs{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:14px 0}.tab{background:#fff;color:#374151;padding:13px;font-size:15px;border-radius:12px}.tab.on{background:#0c5a2e;color:#fff}
+.stats{display:grid;grid-template-columns:1fr 1fr 1fr;gap:10px;margin:14px 0}.stats4{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:14px 0}
+.stat{background:#fff;border-radius:12px;padding:12px}.stat small{color:#6b7280;font-weight:bold;font-size:11px;letter-spacing:1px}.stat b{display:block;font-size:20px;color:#0c5a2e;margin-top:2px}
+input,select,textarea{width:100%;padding:12px;border:1px solid #ddd;border-radius:10px;margin:4px 0 10px;font-size:15px}label{font-size:12px;font-weight:bold;color:#6b7280}
+.card{background:#fff;border-radius:14px;padding:14px;margin-bottom:12px;box-shadow:0 1px 4px rgba(0,0,0,.05)}.top{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.avatar{width:42px;height:42px;border-radius:50%;background:#159947;color:#fff;display:flex;align-items:center;justify-content:center;font-weight:bold;font-size:18px}
+.name{font-weight:bold;font-size:17px}.sub{color:#6b7280;font-size:13px}.unit{background:#fff7ed;border-radius:9px;padding:10px 12px;margin:8px 0 0 52px}
+.plate{color:#f5820b;font-weight:bold}.del{background:#fee2e2;color:#b91c1c;padding:5px 9px}
+table{width:100%;border-collapse:collapse;background:#fff;border-radius:12px;overflow:hidden}th{background:#0c5a2e;color:#fff;padding:10px;text-align:left;font-size:13px}td{padding:10px;border-bottom:1px solid #eee;font-size:14px}
+.bal{font-weight:900;color:#0c5a2e}.low{color:#dc2626}.pill{padding:3px 9px;border-radius:20px;font-size:11px;font-weight:bold;color:#fff}.av{background:#dcfce7;color:#166534}.us{background:#fee2e2;color:#991b1b}.paid{background:#16a34a}.part{background:#eab308;color:#111}.unpaid{background:#dc2626}.over{background:#7c2d12}
+.export{background:#1f2937;color:#fff;width:100%;margin-top:6px}.modal{display:none;position:fixed;inset:0;background:rgba(0,0,0,.55);padding:14px;z-index:50;overflow:auto}
+.mbox{background:#fff;border-radius:16px;padding:18px;max-width:520px;margin:20px auto}.row{display:grid;grid-template-columns:1fr 1fr;gap:10px}footer{text-align:center;color:#6b7280;font-size:12px;margin-top:14px}.hidden{display:none}
+.money{display:flex;justify-content:space-between;font-size:14px;margin:3px 0}.calc{background:#fff7ed;border:1px solid #fed7aa;border-radius:10px;padding:10px;margin:8px 0}
+#lockScreen{position:fixed;inset:0;background:linear-gradient(135deg,#0c5a2e,#159947);z-index:200;display:flex;align-items:center;justify-content:center;padding:20px}
+.lockbox{background:#fff;border-radius:18px;padding:26px;max-width:380px;width:100%;text-align:center}.lockbox .badge{margin:0 auto 10px;border:2px solid #f5820b;width:180px;height:140px}
+.receiptlogo{width:170px;max-width:70%;display:block;margin:0 auto 8px}
+@media print{body *{visibility:hidden}#receiptBox,#receiptBox *{visibility:visible}#receiptBox{position:absolute;left:0;top:0;width:100%}#lockScreen{display:none!important}}
+</style></head><body>
+<div id="lockScreen"><div class="lockbox">
+<div class="badge"><img src="logo.jpg" alt="TxB Technologies logo"></div>
+<h2 style="margin:0">TxB TECHNOLOGIES</h2>
+<p style="color:#159947;font-style:italic;font-weight:bold;margin:4px 0">Track Every Mile With A Smile</p>
+<p class="sub" id="lockMsg">Sign in with your email and password</p>
+<input id="loginName" placeholder="Your name (first login only)">
+<input id="loginEmail" type="email" placeholder="Email address">
+<input id="loginPass" type="password" placeholder="Password">
+<button class="add" style="margin:0;width:100%" onclick="login()">🔓 Sign In</button>
+<button class="edit sm" style="margin-top:10px" onclick="forgotPassword()">Forgot password?</button>
+<p class="sub" style="margin-top:10px">Admin and team accounts are created by the Admin in Firebase.</p>
+</div></div>
+<div id="app" class="hidden">
+<header><div class="headrow">
+<div class="badge"><img src="logo.jpg" alt="TxB Technologies logo"></div>
+<div><h1>TxB TECHNOLOGIES</h1><p class="slogan">Track Every Mile With A Smile</p><p class="sub2" id="userLine">GPS Tracking • Cloud Manager</p></div>
+<button class="lockbtn sm" onclick="logout()">🚪 Sign Out</button>
+<button class="add" onclick="openClient()">+ Add Client</button>
+</div></header>
+<div class="tabs">
+<button class="tab on" id="tClients" onclick="show('clients')">👥 Clients</button>
+<button class="tab" id="tStock" onclick="show('stock')">📦 Stock</button>
+<button class="tab" id="tSims" onclick="show('sims')">📱 SIM Cards</button>
+<button class="tab" id="tDebts" onclick="show('debts')">💰 Debt Tracker</button>
+<button class="tab" id="tQuotes" onclick="show('quotes')">🧾 Quotations</button>
+<button class="tab" id="tInvoices" onclick="show('invoices')">📄 Invoices</button>
+<button class="tab" id="tActivity" onclick="show('activity')">🛡 Activity & Team</button>
+</div>
+<div id="pageClients">
+<div class="stats"><div class="stat"><small>CLIENTS</small><b id="sClients">0</b></div><div class="stat"><small>VEHICLES</small><b id="sVehicles">0</b></div><div class="stat"><small>TRACKERS</small><b id="sTrackers">0</b></div></div>
+<input id="search" placeholder="Search by name, phone, plate, IMEI, SIM..." oninput="render()">
+<div id="list"></div><button class="export" onclick="exportCSV()">⬇ Export Clients to Excel (CSV)</button></div>
+<div id="pageStock" class="hidden">
+<div class="stats"><div class="stat"><small>MODELS</small><b id="sModels">0</b></div><div class="stat"><small>IN STOCK (BALANCE)</small><b id="sStockBal">0</b></div><div class="stat"><small>TOTAL OUT</small><b id="sStockOut">0</b></div></div>
+<div class="card"><b>Add New Device Model</b><input id="newModel" placeholder="e.g. GT06, TK905, Concox AT4"><button class="veh" onclick="addModel()">+ Add Model</button></div>
+<div class="card"><b>Record Stock Movement</b><label>DEVICE MODEL</label><select id="mvModel"></select>
+<div class="row"><div><label>TYPE</label><select id="mvType"><option value="in">Stock In (received)</option><option value="out">Stock Out (sold / used)</option></select></div><div><label>QUANTITY</label><input id="mvQty" type="number" value="1" min="1"></div></div>
+<label>NOTE (supplier / reason)</label><input id="mvNote" placeholder="e.g. Bought from supplier"><button class="add" style="margin:0" onclick="moveStock()">Save Movement</button></div>
+<table><thead><tr><th>Model</th><th>Stock In</th><th>Stock Out</th><th>Balance</th><th></th></tr></thead><tbody id="stockBody"></tbody></table>
+<div class="card" style="margin-top:12px"><b>Stock History</b><div id="stockHist" class="sub" style="margin-top:8px"></div></div>
+<button class="export" onclick="exportStock()">⬇ Export Stock to Excel (CSV)</button></div>
+<div id="pageSims" class="hidden">
+<div class="stats"><div class="stat"><small>SIMS RECEIVED</small><b id="sSimTotal">0</b></div><div class="stat"><small>SIMS USED</small><b id="sSimUsed">0</b></div><div class="stat"><small>SIMS AVAILABLE</small><b id="sSimAvail">0</b></div></div>
+<div class="card"><b>Record SIM Cards Received</b><label>SIM NUMBERS (one per line, or separated by commas)</label><textarea id="simInput" rows="4" placeholder="0759000001&#10;0759000002"></textarea>
+<label>NETWORK</label><select id="simNet"><option>MTN</option><option>Airtel</option><option>Africell</option><option>Other</option></select><button class="add" style="margin:0" onclick="addSims()">+ Add SIM Cards</button></div>
+<input id="simSearch" placeholder="Search SIM number..." oninput="renderSims()">
+<table><thead><tr><th>SIM Number</th><th>Network</th><th>Status</th><th>Used On</th><th></th></tr></thead><tbody id="simBody"></tbody></table>
+<button class="export" onclick="exportSims()">⬇ Export SIMs to Excel (CSV)</button></div>
+<div id="pageDebts" class="hidden">
+<div class="stats4"><div class="stat"><small>TOTAL BILLED (UGX)</small><b id="dBilled" style="color:#ea580c">0</b></div><div class="stat"><small>TOTAL COLLECTED (UGX)</small><b id="dCollected" style="color:#16a34a">0</b></div><div class="stat"><small>TOTAL BALANCE (UGX)</small><b id="dBalance" style="color:#dc2626">0</b></div><div class="stat"><small>OVERDUE DEBTS</small><b id="dOverdue" style="color:#7c2d12">0</b></div></div>
+<div class="row"><button class="add" style="margin:0" onclick="openDebt()">+ Add Debt</button><button class="veh" onclick="syncDebts()">🔄 Sync from Clients</button></div>
+<input id="debtSearch" placeholder="Search name, plate, IMEI, phone..." oninput="renderDebts()" style="margin-top:10px">
+<select id="debtFilter" onchange="renderDebts()"><option value="all">All Status</option><option value="PAID">PAID</option><option value="PARTIAL">PARTIAL</option><option value="UNPAID">UNPAID</option><option value="OVERDUE">OVERDUE</option></select>
+<div id="debtList"></div><button class="export" onclick="exportDebts()">⬇ Export Debts to Excel (CSV)</button></div>
+<div id="pageQuotes" class="hidden">
+<div class="stats"><div class="stat"><small>QUOTATIONS</small><b id="qTotal">0</b></div><div class="stat"><small>ACCEPTED</small><b id="qAccepted" style="color:#16a34a">0</b></div><div class="stat"><small>PENDING VALUE (UGX)</small><b id="qPending" style="color:#ea580c">0</b></div></div>
+<button class="add" style="margin:0;width:100%" onclick="openQuote()">+ New Quotation</button>
+<input id="quoteSearch" placeholder="Search client, quote number, plate..." oninput="renderQuotes()" style="margin-top:10px">
+<div id="quoteList"></div><button class="export" onclick="exportQuotes()">⬇ Export Quotations to Excel (CSV)</button></div>
+<div id="pageInvoices" class="hidden">
+<div class="stats"><div class="stat"><small>INVOICES</small><b id="iTotal">0</b></div><div class="stat"><small>COLLECTED (UGX)</small><b id="iCollected" style="color:#16a34a">0</b></div><div class="stat"><small>OUTSTANDING (UGX)</small><b id="iOutstanding" style="color:#dc2626">0</b></div></div>
+<button class="add" style="margin:0;width:100%" onclick="openInvoice()">+ New Invoice</button>
+<input id="invSearch" placeholder="Search client, invoice number, plate..." oninput="renderInvoices()" style="margin-top:10px">
+<div id="invList"></div><button class="export" onclick="exportInvoices()">⬇ Export Invoices to Excel (CSV)</button></div>
+<div id="pageActivity" class="hidden">
+<div class="stats"><div class="stat"><small>DELETE REQUESTS</small><b id="aReq" style="color:#dc2626">0</b></div><div class="stat"><small>ACTIVITIES</small><b id="aLogs">0</b></div><div class="stat"><small>YOUR ROLE</small><b id="aRole">-</b></div></div>
+<div class="card"><b>👥 Team Members</b><p class="sub">Create team logins in Firebase Authentication → Users → Add user. Their profile appears here after their first sign-in. Only the Admin can change roles or deactivate a member.</p><div id="userList"></div></div>
+<div class="card"><b>🗑 Delete Requests (Admin approval needed)</b><p class="sub">Team members cannot delete. Their requests appear here for the Admin to approve or dismiss.</p><div id="reqList"></div></div>
+<div class="card"><b>📋 Activity Log</b><p class="sub">Every login, addition, edit, payment and delete is recorded with the person's name.</p><div id="logList" class="sub" style="margin-top:8px;line-height:1.8"></div></div>
+<button class="export" onclick="exportLogs()">⬇ Export Activity Log (CSV)</button></div>
+<div class="card" style="margin-top:14px"><b>💾 Backup & Migration</b><p class="sub">Export a backup regularly. The Admin can import the old Acode backup file once to move existing records into the cloud.</p>
+<div class="row"><button class="veh" onclick="exportBackup()">⬇ Export Backup</button><label class="edit" style="text-align:center;padding:10px;border-radius:10px;cursor:pointer">⬆ Import Old Backup<input type="file" id="importFile" accept=".json" hidden></label></div>
+<p class="sub" id="syncLine">Cloud sync: connecting...</p></div>
+<footer>Data synced securely in Firebase • TxB Technologies</footer></div>
+<div class="modal" id="clientModal"><div class="mbox"><h3 id="cmTitle">Add Client</h3>
+<label>FULL NAME *</label><input id="cName"><div class="row"><div><label>PHONE</label><input id="cPhone"></div><div><label>EMAIL</label><input id="cEmail"></div></div>
+<label>ADDRESS / LOCATION</label><input id="cAddr"><label>NOTES</label><input id="cNotes">
+<button class="add" style="margin:0;width:100%" onclick="saveClient()">Save Client</button><button class="veh" style="width:100%;margin-top:8px" onclick="closeModal('clientModal')">Cancel</button></div></div>
+<div class="modal" id="vehModal"><div class="mbox"><h3 id="vmTitle">Add Vehicle & Tracker</h3>
+<div class="row"><div><label>PLATE NUMBER *</label><input id="vPlate"></div><div><label>VEHICLE BRAND</label><input id="vBrand"></div></div>
+<label>DEVICE MODEL (type a new one and it joins stock automatically)</label><input id="vModel" list="modelList"><datalist id="modelList"></datalist>
+<div class="row"><div><label>DEVICE IMEI</label><input id="vImei"></div><div><label>SIM NUMBER</label><input id="vSim" list="simList"><datalist id="simList"></datalist></div></div>
+<div class="row"><div><label>INSTALL DATE</label><input id="vDate" type="date"></div><div><label>PAYMENT STATUS</label><select id="vPay"><option>Paid</option><option>Partial</option><option>Pending</option></select></div></div>
+<div class="row"><div><label>TOTAL AMOUNT (UGX)</label><input id="vTotal" type="number"></div><div><label>AMOUNT PAID (UGX)</label><input id="vPaid" type="number"></div></div>
+<label>NOTES</label><input id="vNotes"><button class="add" style="margin:0;width:100%" onclick="saveVehicle()">Save Vehicle</button><button class="veh" style="width:100%;margin-top:8px" onclick="closeModal('vehModal')">Cancel</button></div></div>
+<div class="modal" id="debtModal"><div class="mbox"><h3 id="dmTitle">Add Debt</h3>
+<label>CLIENT NAME * (pick existing client to auto-fill)</label><input id="dbName" list="clientList" oninput="autoFillDebt()"><datalist id="clientList"></datalist>
+<div class="row"><div><label>PHONE *</label><input id="dbPhone"></div><div><label>PLATE / VEHICLE *</label><input id="dbPlate" list="plateList"><datalist id="plateList"></datalist></div></div>
+<label>DEVICE IMEI</label><input id="dbImei"><label>CLIENT EMAIL (for receipt)</label><input id="dbEmail">
+<div class="row"><div><label>DATE</label><input id="dbDate" type="date"></div><div><label>DUE DATE</label><input id="dbDue" type="date"></div></div>
+<label>TOTAL AMOUNT (UGX) *</label><input id="dbTotal" type="number" oninput="debtCalc()">
+<div class="row"><div><label>DEPOSIT / 1ST PAYMENT</label><input id="dbDeposit" type="number" value="0" oninput="debtCalc()"></div><div><label>2ND PAYMENT</label><input id="dbSecond" type="number" value="0" oninput="debtCalc()"></div></div>
+<label>EXTRA PAYMENTS (UGX)</label><input id="dbExtra" type="number" value="0" oninput="debtCalc()">
+<label>PAYMENT METHOD</label><select id="dbMethod"><option>Cash</option><option>Mobile Money</option><option>Bank Transfer</option><option>Other</option></select>
+<label>NOTES</label><input id="dbNotes" placeholder="e.g. Promised to pay Friday">
+<div class="calc"><div class="money"><span>Total Paid:</span><b id="dbPaidPreview">0 UGX</b></div><div class="money"><span>Balance:</span><b id="dbBalPreview" style="color:#dc2626">0 UGX</b></div><div class="money"><span>Status:</span><b id="dbStatusPreview">UNPAID</b></div></div>
+<button class="add" style="margin:0;width:100%" onclick="saveDebt()">Save Debt</button><button class="veh" style="width:100%;margin-top:8px" onclick="closeModal('debtModal')">Cancel</button></div></div>
+<div class="modal" id="quoteModal"><div class="mbox"><h3 id="qmTitle">New Quotation</h3>
+<label>CLIENT NAME *</label><input id="qName" list="clientList" oninput="autoFillQuote()">
+<label>VEHICLE PLATE</label><select id="qPlate" onchange="handlePlateSel('q')"><option value="">-- Select vehicle --</option><option value="__new">+ Add new vehicle</option></select>
+<div class="row"><div><label>PHONE</label><input id="qPhone"></div><div><label>EMAIL</label><input id="qEmail"></div></div>
+<div class="row"><div><label>DATE</label><input id="qDate" type="date"></div><div><label>VALID FOR (DAYS)</label><input id="qValid" type="number" value="7"></div></div>
+<label>ITEMS</label><div id="qItems"></div><button class="veh" onclick="addQuoteItem()">+ Add Item</button>
+<div class="row" style="margin-top:10px"><div><label>DISCOUNT (UGX)</label><input id="qDiscount" type="number" value="0" oninput="quoteCalc()"></div><div><label>STATUS</label><select id="qStatus"><option>Draft</option><option>Sent</option><option>Accepted</option><option>Rejected</option></select></div></div>
+<label>NOTES / TERMS</label><input id="qNotes" placeholder="e.g. Installation included, payment on completion">
+<label>PREPARED BY (your name)</label><input id="qPrepared" placeholder="e.g. Crispus Atulinde">
+<div class="calc"><div class="money"><span>Subtotal:</span><b id="qSub">0 UGX</b></div><div class="money"><span>Discount:</span><b id="qDisc">0 UGX</b></div><div class="money"><span>Total:</span><b id="qGrand" style="color:#0c5a2e;font-size:17px">0 UGX</b></div></div>
+<button class="add" style="margin:0;width:100%" onclick="saveQuote()">Save Quotation</button><button class="veh" style="width:100%;margin-top:8px" onclick="closeModal('quoteModal')">Cancel</button></div></div>
+<div class="modal" id="invoiceModal"><div class="mbox"><h3 id="imTitle">New Invoice</h3>
+<label>CLIENT NAME *</label><input id="iName" list="clientList" oninput="autoFillInvoice()">
+<label>VEHICLE PLATE</label><select id="iPlate" onchange="handlePlateSel('i')"><option value="">-- Select vehicle --</option><option value="__new">+ Add new vehicle</option></select>
+<div class="row"><div><label>PHONE</label><input id="iPhone"></div><div><label>EMAIL</label><input id="iEmail"></div></div>
+<div class="row"><div><label>DATE</label><input id="iDate" type="date"></div><div><label>DUE DATE</label><input id="iDue" type="date"></div></div>
+<label>ITEMS</label><div id="iItems"></div><button class="veh" onclick="addInvItem()">+ Add Item</button>
+<div class="row" style="margin-top:10px"><div><label>DISCOUNT (UGX)</label><input id="iDiscount" type="number" value="0" oninput="invCalc()"></div><div><label>AMOUNT PAID (UGX)</label><input id="iPaid" type="number" value="0" oninput="invCalc()"></div></div>
+<label>PAYMENT METHOD</label><select id="iMethod"><option>Cash</option><option>Mobile Money</option><option>Bank Transfer</option><option>Other</option></select>
+<label>NOTES / TERMS</label><input id="iNotes" placeholder="e.g. Balance payable within 7 days">
+<label>PREPARED BY (your name)</label><input id="iPrepared" placeholde
