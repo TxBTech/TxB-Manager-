@@ -1,0 +1,175 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>TxB Manager</title>
+<style>
+body{font-family:Arial,sans-serif;background:#0f172a;color:#fff;margin:0;padding:16px}
+.card{background:#1e293b;padding:20px;border-radius:12px;max-width:480px;margin:20px auto}
+input,button{width:100%;padding:12px;margin:6px 0;border-radius:8px;border:none;box-sizing:border-box;font-size:16px}
+input{background:#334155;color:#fff}
+button{background:#2563eb;color:#fff;font-weight:bold;cursor:pointer}
+button.red{background:#dc2626}
+button.green{background:#16a34a}
+button.grey{background:#475569}
+.item{background:#334155;padding:12px;border-radius:8px;margin:8px 0}
+.row{display:flex;gap:8px}
+.row button{flex:1}
+h2{text-align:center}
+.hidden{display:none}
+</style>
+</head>
+<body>
+
+<div id="authCard" class="card">
+<h2>TxB Manager</h2>
+<input id="email" type="email" placeholder="Email">
+<input id="pass" type="password" placeholder="Password">
+<button id="loginBtn">Sign In</button>
+<button id="signupBtn" class="green">Create Account</button>
+<button id="forgotBtn" class="grey">Forgot password?</button>
+</div>
+
+<div id="appCard" class="card hidden">
+<h2>TxB Manager</h2>
+<p id="userEmail"></p>
+<button id="logoutBtn" class="red">Log Out</button>
+<h3>Add Model</h3>
+<input id="mName" placeholder="Model name">
+<input id="mBrand" placeholder="Brand">
+<input id="mPrice" type="number" placeholder="Price">
+<input id="mStock" type="number" placeholder="Stock quantity">
+<button id="addBtn">Add Model</button>
+<h3>Move / Add Stock</h3>
+<input id="mvModel" placeholder="Model name">
+<input id="mvQty" type="number" placeholder="Quantity to add">
+<button id="mvBtn" class="green">Update Stock</button>
+<h3>Models</h3>
+<input id="search" placeholder="Search models">
+<div id="list"></div>
+</div>
+
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
+<script>
+var firebaseConfig={
+apiKey:"PASTE_API_KEY",
+authDomain:"PASTE_AUTH_DOMAIN",
+projectId:"PASTE_PROJECT_ID",
+storageBucket:"PASTE_STORAGE_BUCKET",
+messagingSenderId:"PASTE_SENDER_ID",
+appId:"PASTE_APP_ID"
+};
+firebase.initializeApp(firebaseConfig);
+var auth=firebase.auth();
+var db=firebase.firestore();
+var models=[];
+
+function $(id){return document.getElementById(id);}
+function esc(s){return String(s||"").replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;");}
+function findModel(name){
+name=String(name||"").trim().toLowerCase();
+for(var i=0;i<models.length;i++){
+if(String(models[i].name||"").trim().toLowerCase()===name)return models[i];
+}
+return null;
+}
+
+$("loginBtn").onclick=function(){
+auth.signInWithEmailAndPassword($("email").value.trim(),$("pass").value)
+.catch(function(e){alert(e.message);});
+};
+$("signupBtn").onclick=function(){
+auth.createUserWithEmailAndPassword($("email").value.trim(),$("pass").value)
+.then(function(){alert("Account created. You are signed in.");})
+.catch(function(e){alert(e.message);});
+};
+$("forgotBtn").onclick=function(){
+var em=$("email").value.trim();
+if(!em){alert("Type your email first, then tap Forgot password.");return;}
+auth.sendPasswordResetEmail(em)
+.then(function(){alert("Password reset email sent. Check your inbox.");})
+.catch(function(e){alert(e.message);});
+};
+$("logoutBtn").onclick=function(){auth.signOut();};
+
+auth.onAuthStateChanged(function(user){
+if(user){
+$("authCard").classList.add("hidden");
+$("appCard").classList.remove("hidden");
+$("userEmail").textContent="Signed in as: "+user.email;
+loadModels();
+}else{
+$("authCard").classList.remove("hidden");
+$("appCard").classList.add("hidden");
+}
+});
+
+function loadModels(){
+db.collection("models").onSnapshot(function(snap){
+models=[];
+snap.forEach(function(d){
+var m=d.data();m.id=d.id;models.push(m);
+});
+render();
+},function(e){alert(e.message);});
+}
+
+function render(){
+var q=$("search").value.trim().toLowerCase();
+var html="";
+for(var i=0;i<models.length;i++){
+var m=models[i];
+var label=(m.name+" "+(m.brand||"")).toLowerCase();
+if(q&&label.indexOf(q)===-1)continue;
+html+='<div class="item"><b>'+esc(m.name)+'</b><br>Brand: '+esc(m.brand)+'<br>Price: '+esc(m.price)+'<br>Stock: '+esc(m.stock)
++'<div class="row"><button class="green" onclick="sellModel(\''+m.id+'\')">Sell 1</button>'
++'<button class="red" onclick="deleteModel(\''+m.id+'\')">Delete</button></div></div>';
+}
+$("list").innerHTML=html||"<p>No models yet.</p>";
+}
+$("search").oninput=render;
+
+$("addBtn").onclick=function(){
+var name=$("mName").value.trim();
+if(!name){alert("Enter model name.");return;}
+db.collection("models").add({
+name:name,
+brand:$("mBrand").value.trim(),
+price:Number($("mPrice").value)||0,
+stock:Number($("mStock").value)||0
+}).then(function(){
+$("mName").value="";$("mBrand").value="";$("mPrice").value="";$("mStock").value="";
+alert("Model added.");
+}).catch(function(e){alert(e.message);});
+};
+
+function sellModel(id){
+var m=null;
+for(var i=0;i<models.length;i++){if(models[i].id===id)m=models[i];}
+if(!m)return;
+if((m.stock||0)<=0){alert("Out of stock.");return;}
+db.collection("models").doc(id).update({stock:(m.stock||0)-1})
+.catch(function(e){alert(e.message);});
+}
+
+function deleteModel(id){
+if(!confirm("Delete this model?"))return;
+db.collection("models").doc(id).delete()
+.catch(function(e){alert(e.message);});
+}
+
+$("mvBtn").onclick=function(){
+var s=findModel($("mvModel").value);
+if(!s){alert("Model not found.");return;}
+var q=parseInt($("mvQty").value)||0;
+if(q<=0){alert("Enter quantity.");return;}
+db.collection("models").doc(s.id).update({stock:(s.stock||0)+q})
+.then(function(){alert("Stock updated.");})
+.catch(function(e){alert(e.message);});
+};
+</script>
+</body>
+  </html>
