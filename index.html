@@ -517,7 +517,8 @@ $("receiptBox").innerHTML=h;openModal("receiptModal");
 
 /* ACTIVITY & TEAM */
 function renderActivity(){
-$("aReq").textContent=reqs.length;$("aLogs").textContent=logs.length;$("aRole").textContent=isAdmin()?"Admin":"Team";
+    showWhoLoggedIn();
+    $("aReq").textContent=reqs.length;;$("aLogs").textContent=logs.length;$("aRole").textContent=isAdmin()?"Admin":"Team";
 $("userList").innerHTML=users.map(function(u){
 return '<div class="unit" style="margin-left:0"><b>'+esc(u.name||u.email)+'</b> <span class="sub">'+esc(u.email||"")+' • '+(u.role==="admin"?"Admin":"Team")+(u.active===false?" • Deactivated":"")+'</span>'
 +(isAdmin()&&(!me||u.id!==me.uid)?' <button class="edit sm" onclick="setRole(\''+u.id+'\',\''+(u.role==="admin"?"team":"admin")+'\')">Make '+(u.role==="admin"?"Team":"Admin")+'</button> <button class="del sm" onclick="setActive(\''+u.id+'\','+(u.active===false?"true":"false")+')">'+(u.active===false?"Activate":"Deactivate")+'</button>':"")+'</div>';
@@ -574,5 +575,20 @@ logAct("Imported backup ("+count+" records)");alert("Import started: "+count+" r
 };
 r.readAsText(f);
 });
-</script>
-</body></html>
+function openAddUser(){ if(!isAdmin()){alert("Only Admin can add users.");return;} $("userModal").style.display="block"; }
+function saveNewUser(){
+  var name=$("uName").value.trim(), email=$("uEmail").value.trim(), pass=$("uPass").value;
+    if(!name||!email||!pass){alert("Fill name, email and password.");return;}
+      var sec = firebase.apps.length>1 ? firebase.app("secondary") : firebase.initializeApp(firebase.app().options, "secondary");
+        sec.auth().createUserWithEmailAndPassword(email, pass).then(function(cred){
+            return db.collection("users").doc(cred.user.uid).set({name:name,email:email,phone:$("uPhone").value.trim(),role:$("uRole").value,active:true});
+              }).then(function(){ sec.auth().signOut(); alert("User added: "+name); closeModal("userModal"); logAct("Added team user "+name); })
+                .catch(function(e){ alert(e.message); });
+                }
+                var idleTimer;
+                function resetIdle(){ clearTimeout(idleTimer); idleTimer=setTimeout(function(){ logout(); }, 5*60*1000); }
+                ["click","keydown","touchstart"].forEach(function(ev){ document.addEventListener(ev, resetIdle); });
+                resetIdle();
+                function showWhoLoggedIn(){ if($("userLine")) $("userLine").textContent = (myName||"")+" • "+(isAdmin()?"Admin":"Team")+" • GPS Tracking"; }
+                </script>
+                </body></html>
