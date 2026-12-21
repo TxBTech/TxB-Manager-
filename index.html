@@ -95,7 +95,7 @@ table{width:100%;border-collapse:collapse;background:#fff;border-radius:12px;ove
 <input id="invSearch" placeholder="Search client, invoice number, plate..." oninput="renderInvoices()" style="margin-top:10px">
 <div id="invList"></div><button class="export" onclick="exportInvoices()">⬇ Export Invoices to Excel (CSV)</button></div>
 <div id="pageActivity" class="hidden">
-<div class="stats"><div class="stat"><small>DELETE REQUESTS</small><b id="aReq" style="color:#dc2626">0</b></div><div class="stat"><small>ACTIVITIES</small><b id="aLogs">0</b></div><div class="stat"><small>YOUR ROLE</small><b id="aRole">-</b></div></div>
+<div class="stats"><div class="stat"><small>DELETE REQUESTS</small><b id="aReq" style="color:#dc2626">0</b></div><div class="stat"><small>ACTIVITIES</small><b id="aLogs">0</b></div><div class="stat"><small></small><b id="aRole">-</b></div></div>
 <div class="card"><b>👥 Team Members</b><p class="sub">Create team logins in Firebase Authentication → Users → Add user. Their profile appears here after their first sign-in. Only the Admin can change roles or deactivate a member.</p><div id="userList"></div></div>
 <div class="card"><b>🗑 Delete Requests (Admin approval needed)</b><p class="sub">Team members cannot delete. Their requests appear here for the Admin to approve or dismiss.</p><div id="reqList"></div></div>
 <div class="card"><b>📋 Activity Log</b><p class="sub">Every login, addition, edit, payment and delete is recorded with the person's name.</p><div id="logList" class="sub" style="margin-top:8px;line-height:1.8"></div></div>
@@ -517,8 +517,7 @@ $("receiptBox").innerHTML=h;openModal("receiptModal");
 
 /* ACTIVITY & TEAM */
 function renderActivity(){
-    showWhoLoggedIn();
-    $("aReq").textContent=reqs.length;;$("aLogs").textContent=logs.length;$("aRole").textContent=isAdmin()?"Admin":"Team";
+$("aReq").textContent=reqs.length;$("aLogs").textContent=logs.length;$("aRole").textContent=isAdmin()?"Admin":"Team";
 $("userList").innerHTML=users.map(function(u){
 return '<div class="unit" style="margin-left:0"><b>'+esc(u.name||u.email)+'</b> <span class="sub">'+esc(u.email||"")+' • '+(u.role==="admin"?"Admin":"Team")+(u.active===false?" • Deactivated":"")+'</span>'
 +(isAdmin()&&(!me||u.id!==me.uid)?' <button class="edit sm" onclick="setRole(\''+u.id+'\',\''+(u.role==="admin"?"team":"admin")+'\')">Make '+(u.role==="admin"?"Team":"Admin")+'</button> <button class="del sm" onclick="setActive(\''+u.id+'\','+(u.active===false?"true":"false")+')">'+(u.active===false?"Activate":"Deactivate")+'</button>':"")+'</div>';
@@ -589,6 +588,7 @@ function saveNewUser(){
                 function resetIdle(){ clearTimeout(idleTimer); idleTimer=setTimeout(function(){ logout(); }, 5*60*1000); }
                 ["click","keydown","touchstart"].forEach(function(ev){ document.addEventListener(ev, resetIdle); });
                 resetIdle();
-                function showWhoLoggedIn(){ if($("userLine")) $("userLine").textContent = (myName||"")+" • "+(isAdmin()?"Admin":"Team")+" • GPS Tracking"; }
-                </script>
-                </body></html>
+function showWhoLoggedIn(){ var el=$("userLine"); if(!el){ el=document.createElement("p"); el.id="userLine"; el.style.cssText="text-align:center;font-weight:700;color:#0f766e"; var h=document.querySelector("header")||document.body; h.after(el); } el.textContent=(myName||"")+" • "+(isAdmin()?"Admin":"Team")+" • GPS Tracking"; }
+</script>
+</body>
+</html>
