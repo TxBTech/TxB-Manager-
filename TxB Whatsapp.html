@@ -1,0 +1,193 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>TxB LIVE</title>
+<script src="https://www.gstatic.com/firebasejs/9.22.0/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/9.22.0/firebase-firestore-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/9.22.0/firebase-auth-compat.js"></script>
+<style>
+*{box-sizing:border-box;font-family:Arial,sans-serif}
+body{margin:0;background:#0b141a;display:flex;justify-content:center;color:#e9edef}
+.phone{width:100%;max-width:430px;background:#0b141a;min-height:100vh;position:relative;padding-bottom:60px}
+.top{padding:12px 16px;display:flex;justify-content:space-between;align-items:center}
+.top b{font-size:22px}.top b span{color:#F58200}.top small{color:#8696a0;font-size:12px;display:block}
+.search{background:#202c33;margin:0 12px;padding:10px 14px;border-radius:24px;color:#8696a0;font-size:14px}
+.filters{display:flex;gap:8px;padding:10px 12px;overflow-x:auto;white-space:nowrap}
+.filters button{width:auto;padding:7px 14px;border-radius:20px;background:#202c33;color:#8696a0;border:0;font-size:13px}
+.filters button.active{background:#00a884;color:#fff}
+.chat-item{display:flex;gap:12px;padding:12px 16px;align-items:center;border-bottom:1px solid #1f2c34;cursor:pointer}
+.avatar{width:50px;height:50px;border-radius:50%;background:#F58200;display:flex;align-items:center;justify-content:center;font-weight:800;font-size:18px;color:#fff;flex-shrink:0}
+.avatar.g{background:#009B46}
+.wrap{padding:0}.hidden{display:none!important}
+input,select{width:100%;padding:13px;margin:8px 0;border:1px solid #2a3942;background:#202c33;color:#fff;border-radius:10px;font-size:15px}
+button{width:100%;padding:14px;border:0;border-radius:10px;font-size:16px;font-weight:700;cursor:pointer}
+.btn-orange{background:#F58200;color:#fff}.btn-green{background:#00a884;color:#fff}.btn-grey{background:#202c33;color:#e9edef}.btn-small{width:auto;padding:8px 12px;font-size:13px}
+.btn-red{background:#c62828;color:#fff}.btn-blue{background:#2563eb;color:#fff}
+.otp{display:flex;gap:10px;justify-content:center}.otp input{width:55px;text-align:center;font-size:22px;font-weight:800}
+.card{background:#111b21;border:1px solid #222d34;border-radius:12px;padding:14px;margin:10px 12px;display:flex;gap:12px;align-items:center}
+.badge{font-size:11px;background:#00a884;color:#fff;padding:4px 8px;border-radius:20px;font-weight:700}
+.nav{position:fixed;bottom:0;left:50%;transform:translateX(-50%);width:100%;max-width:430px;background:#0b141a;border-top:1px solid #222d34;display:none;padding:8px 0}
+.nav.show-nav{display:flex}.nav button{background:none;color:#8696a0;font-size:12px;padding:6px 0}.nav button.active{color:#00a884}
+.chat-bg{min-height:70vh;padding:12px}
+.msg{padding:8px 12px;border-radius:12px;margin:8px 0;max-width:85%;font-size:14px}
+.me{background:#005c4b;margin-left:auto}.other{background:#202c33}
+.msg small{display:block;text-align:right;color:#8696a0;font-size:11px}
+.msg-bar{position:fixed;bottom:60px;left:50%;transform:translateX(-50%);width:100%;max-width:430px;display:flex;gap:8px;padding:8px;background:#0b141a;align-items:center}
+.msg-bar input{margin:0;border-radius:24px}
+.circle{width:46px;height:46px;border-radius:50%;background:#00a884;color:#fff;display:flex;align-items:center;justify-content:center;font-size:20px;flex-shrink:0;border:0}
+.sheet{position:fixed;bottom:60px;left:50%;transform:translateX(-50%);width:100%;max-width:430px;background:#233138;border-radius:20px 20px 0 0;padding:16px;z-index:999}
+.sheet-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;text-align:center}
+.sheet-grid div{background:#2a3942;border-radius:50%;width:56px;height:56px;display:flex;align-items:center;justify-content:center;font-size:24px;margin:0 auto}
+.popup{position:fixed;inset:0;background:rgba(0,0,0,.7);display:flex;align-items:center;justify-content:center;padding:20px;z-index:1000}
+.popup.hidden{display:none!important}.popup-box{background:#233138;border-radius:16px;padding:20px;width:100%;max-width:360px;text-align:center;color:#fff}
+.demo-box{background:#182229;border:1px dashed #F58200;padding:12px;border-radius:10px;font-size:13px;margin:10px 12px;text-align:center}
+.live-dot{color:#00a884;font-size:12px}.pending-card{border:1px solid #F58200!important}
+.logo-box{background:#fff;border-radius:12px;padding:4px;display:flex;align-items:center;justify-content:center;flex-shrink:0}
+.receipt-box{background:#fff;color:#111;border-radius:16px;padding:18px;width:100%;max-width:380px;max-height:92vh;overflow:auto}
+.receipt-box input{background:#fff;color:#111;border:1px solid #ddd}
+</style>
+</head>
+<body>
+<div class="phone">
+<div id="screen-login" class="wrap" style="padding:16px">
+<div class="logo-box" style="width:100px;height:78px;margin-bottom:12px">
+<svg viewBox="0 0 300 220" style="width:100%;height:100%"><path d="M150 10 C190 10 215 40 215 75 C215 115 150 175 150 175 C150 175 85 115 85 75 C85 40 110 10 150 10 Z" fill="#FF7A00"/><circle cx="150" cy="75" r="35" fill="white"/><path d="M128 70 Q150 95 172 70" stroke="#009245" stroke-width="9" fill="none" stroke-linecap="round"/><path d="M55 55 Q35 75 55 95" stroke="#009245" stroke-width="8" fill="none" stroke-linecap="round"/><path d="M245 55 Q265 75 245 95" stroke="#009245" stroke-width="8" fill="none" stroke-linecap="round"/><text x="18" y="225" font-family="Arial" font-weight="900" font-size="88" fill="#FF7A00">T</text><text x="78" y="225" font-family="Arial" font-weight="900" font-size="88" fill="#FF7A00">x</text><text x="148" y="225" font-family="Arial" font-weight="900" font-size="88" fill="#009245">B</text></svg>
+</div>
+<h2 style="color:#fff">TxB Technologies <span class="live-dot">● LIVE</span></h2><p style="color:#8696a0">Track Every Mile With A Smile<br>Live - Approval goes to Admin</p>
+<input id="in-name" placeholder="Full Name e.g. Brighton Tumusiime">
+<input id="in-phone" placeholder="Phone +256 759 881 801">
+<input id="in-email" placeholder="Email">
+<select id="in-role"><option value="Technician">Technician</option><option value="Manager">Manager</option><option value="Sales Manager">Sales Manager</option><option value="Owner Admin">Owner Admin</option></select>
+<button class="btn-orange" onclick="sendOTP()">Get OTP Code →</button>
+<p id="firebase-status" style="font-size:12px;color:#8696a0;text-align:center">Connecting to Firebase...</p>
+</div>
+<div id="screen-otp" class="wrap hidden" style="padding:16px">
+<h2 style="color:#fff">Enter OTP</h2><p id="otp-text" style="color:#8696a0">Code sent</p>
+<div class="demo-box">DEMO OTP<br><b id="demo-otp-code" style="font-size:26px">----</b></div>
+<div class="otp"><input type="tel" inputmode="numeric" maxlength="1" id="o1"><input type="tel" inputmode="numeric" maxlength="1" id="o2"><input type="tel" inputmode="numeric" maxlength="1" id="o3"><input type="tel" inputmode="numeric" maxlength="1" id="o4"></div>
+<button class="btn-orange" onclick="verifyOTP()">Verify & Continue</button><br><br>
+<button class="btn-grey" onclick="resendOTP()">Resend OTP</button>
+</div>
+<div id="screen-approval" class="wrap hidden" style="padding:16px">
+<h2 style="color:#fff">🕒 Waiting for Admin Approval</h2>
+<p style="color:#8696a0">Your request has been sent to Admin LIVE. Keep this screen open.</p>
+<div class="card"><div class="avatar" id="ap-avatar">B</div><div><b id="ap-name">User</b><br><span id="ap-role">Technician</span><br><span style="font-size:12px;color:#8696a0" id="ap-phone"></span></div></div>
+<p id="approval-status" style="color:#F58200">Status: PENDING — Waiting for Admin...</p>
+</div>
+<div id="screen-admin-approve" class="wrap hidden" style="padding:16px">
+<h2 style="color:#fff">👑 Admin - Approval Requests LIVE</h2>
+<div id="pending-list"><p style="color:#8696a0">No pending requests...</p></div>
+<button class="btn-green" onclick="show('screen-home')">Go to Chats →</button>
+</div><div id="screen-home" class="wrap hidden">
+<div class="top"><div style="display:flex;align-items:center;gap:10px">
+<div class="logo-box" style="width:48px;height:48px">
+<svg viewBox="0 0 300 220" style="width:100%;height:100%"><path d="M150 10 C190 10 215 40 215 75 C215 115 150 175 150 175 C150 175 85 115 85 75 C85 40 110 10 150 10 Z" fill="#FF7A00"/><circle cx="150" cy="75" r="35" fill="white"/><path d="M128 70 Q150 95 172 70" stroke="#009245" stroke-width="9" fill="none" stroke-linecap="round"/><path d="M55 55 Q35 75 55 95" stroke="#009245" stroke-width="8" fill="none" stroke-linecap="round"/><path d="M245 55 Q265 75 245 95" stroke="#009245" stroke-width="8" fill="none" stroke-linecap="round"/><text x="18" y="225" font-family="Arial" font-weight="900" font-size="88" fill="#FF7A00">T</text><text x="78" y="225" font-family="Arial" font-weight="900" font-size="88" fill="#FF7A00">x</text><text x="148" y="225" font-family="Arial" font-weight="900" font-size="88" fill="#009245">B</text></svg>
+</div>
+<div><b><span>Tx</span>B <span style="color:#fff;font-size:18px">TECHNOLOGIES</span></b><small id="welcome">Welcome</small></div>
+</div><div>📷 ⋮</div></div>
+<div class="search">🔍 Search</div>
+<div class="filters"><button class="active">All</button><button>Unread</button><button>Groups</button><button>Work</button></div>
+<div id="chats-list">
+<div class="chat-item" onclick="openGroup('TxB Installers Group')"><div class="avatar">TI</div><div style="flex:1"><b>TxB Installers Group</b><br><small>Brian: Site visit at 2pm</small></div><small>LIVE</small></div>
+<div class="chat-item" onclick="openGroup('TxB Sales Department')"><div class="avatar g">SD</div><div style="flex:1"><b>TxB Sales Department</b><br><small>Crispus: New lead</small></div><small>LIVE</small></div>
+</div>
+<div style="padding:12px"><span id="role-badge" class="badge">Technician</span> <span id="admin-actions" style="color:#8696a0;font-size:12px"></span></div>
+<div id="quick-actions" style="padding:0 12px"></div>
+<div id="admin-approve-btn" style="padding:0 12px"></div>
+<h3 style="padding:0 16px">Team - LIVE from Firebase</h3><div id="team-list"></div>
+</div>
+<div id="screen-group" class="wrap hidden">
+<div class="top" style="background:#202c33"><button class="btn-grey btn-small" onclick="show('screen-home')">←</button><div style="flex:1;margin-left:10px"><b id="group-title" style="font-size:16px">TxB Installers Group</b><br><small>LIVE - Everyone sees this</small></div><div>📹 📞</div></div>
+<div class="chat-bg" id="chat-scroll"><div id="chat-messages"></div><div style="height:80px"></div></div>
+<div class="msg-bar"><input id="chat-input" placeholder="Message"><button class="btn-grey btn-small" style="border-radius:50%;width:46px" onclick="toggleSheet()">📎</button><button class="circle" onclick="sendMessageLive()">➤</button></div>
+<div id="attach-sheet" class="sheet hidden"><div style="text-align:center;color:#8696a0" onclick="toggleSheet()">— Close —</div><br><div class="sheet-grid"><div onclick="alert('Gallery')"><span>🖼️</span><p>Gallery</p></div><div onclick="alert('Camera')"><span>📷</span><p>Camera</p></div><div onclick="shareLocation()"><span>📍</span><p>Location</p></div><div onclick="alert('Contact')"><span>👤</span><p>Contact</p></div><div onclick="alert('Document')"><span>📄</span><p>Document</p></div><div onclick="alert('Poll')"><span>📊</span><p>Poll</p></div></div></div>
+</div>
+<div id="screen-clients" class="wrap hidden" style="padding:16px">
+<button class="btn-grey" onclick="show('screen-home')">← Back</button><h2 style="color:#fff">Clients - LIVE + Receipt</h2>
+<input id="client-search" placeholder="Search..." oninput="filterClients(this.value)">
+<div id="clients-list"></div>
+<input id="new-client-name" placeholder="New Client Name"><input id="new-client-plate" placeholder="Plate"><input id="new-client-car" placeholder="Car / Device"><input id="new-client-phone" placeholder="Client Phone +256..."><input id="new-client-email" placeholder="Client Email (for receipt)"><input id="new-client-total" type="number" placeholder="Total Amount UGX e.g. 350000"><input id="new-client-paid" type="number" placeholder="Amount Paid UGX e.g. 150000">
+<button class="btn-green" onclick="addClientLive()">+ Add New Client (Live)</button>
+</div>
+<div id="screen-leads" class="wrap hidden" style="padding:16px">
+<button class="btn-grey" onclick="show('screen-home')">← Back</button><h2 style="color:#fff">Leads - LIVE</h2>
+<input id="lead-name" placeholder="Lead Name"><input id="lead-car" placeholder="Car"><input id="lead-phone" placeholder="Lead Phone">
+<button class="btn-orange" onclick="addLeadLive()">+ Add New Lead (Live)</button>
+<div id="leads-list"></div>
+</div>
+<div class="nav" id="main-nav"><button class="active" onclick="show('screen-home')">💬<br>Chats</button><button onclick="alert('Updates')">🔄<br>Updates</button><button onclick="alert('Communities')">👥<br>Communities</button><button onclick="alert('Calls')">📞<br>Calls</button><button id="nav-clients" onclick="openClients()">👤<br>Clients</button></div>
+</div>
+<div id="popup" class="popup hidden"><div class="popup-box"><h3>🔒 Clients is Locked</h3><p>You are <b id="popup-role">Technician</b>.</p><button class="btn-orange" onclick="document.getElementById('popup').classList.add('hidden')">Got It</button></div></div>
+<div id="receiptModal" class="popup hidden"><div class="receipt-box">
+<div style="text-align:center;border-bottom:4px solid #F58200;padding-bottom:10px">
+<div style="width:90px;height:70px;background:#fff;margin:0 auto"><svg viewBox="0 0 300 220" style="width:100%;height:100%"><path d="M150 10 C190 10 215 40 215 75 C215 115 150 175 150 175 C150 175 85 115 85 75 C85 40 110 10 150 10 Z" fill="#FF7A00"/><circle cx="150" cy="75" r="35" fill="white"/><path d="M128 70 Q150 95 172 70" stroke="#009245" stroke-width="9" fill="none" stroke-linecap="round"/><text x="18" y="225" font-family="Arial" font-weight="900" font-size="88" fill="#FF7A00">T</text><text x="78" y="225" font-family="Arial" font-weight="900" font-size="88" fill="#FF7A00">x</text><text x="148" y="225" font-family="Arial" font-weight="900" font-size="88" fill="#009245">B</text></svg></div>
+<h2 style="margin:4px 0">TxB TECHNOLOGIES LTD</h2><p style="color:#009245;font-style:italic;margin:0;font-size:13px">Track every mile with a smile</p><p style="font-size:12px;color:#666;margin:0">Masaka / Kampala, Uganda</p>
+</div>
+<h3 style="text-align:center">PAYMENT RECEIPT</h3>
+<div id="receiptBody" style="font-size:14px"></div>
+<div class="no-print" style="margin-top:12px;background:#f1f5f9;padding:10px;border-radius:10px"><label style="font-size:12px;font-weight:700">YOUR NAME (Signature - Type your name)</label><input id="signerName" oninput="updateSignature()" placeholder="e.g. Tumusiime Ivan - TxB Staff"><p style="font-size:11px;color:#666">This name will appear as signature.</p></div>
+<div style="display:flex;justify-content:space-between;font-size:12px;border-top:1px solid #ddd;padding-top:10px;margin-top:10px"><div><b>Received By / Signature:</b><p id="signatureDisplay" style="font-weight:700;font-style:italic;font-size:16px;margin:6px 0">________________</p><p id="signatureDate" style="font-size:11px;color:#666"></p></div><div style="text-align:right"><b>Client:</b><p style="border-top:1px solid #999;width:110px;padding-top:4px">Signature</p></div></div>
+<p style="text-align:center;font-size:11px;color:#666">Thank you for choosing TxB Technologies Ltd</p>
+<div class="no-print"><p style="font-size:12px;font-weight:800">SEND RECEIPT TO CLIENT:</p><div style="display:flex;gap:8px"><button class="btn-green" onclick="shareWhatsApp()">WhatsApp</button><button class="btn-blue" onclick="sendEmail()">Email</button></div><div style="display:flex;gap:8px;margin-top:8px"><input id="receiptEmail" placeholder="Client email for Email button" style="margin:0"><button class="btn-orange" onclick="window.print()" style="width:auto;padding:10px 14px">Print / PDF</button><button class="btn-grey" onclick="closeReceipt()" style="width:auto;padding:10px 14px;color:#111;background:#e2e8f0">Close</button></div></div>
+</div></div><script>
+const firebaseConfig={apiKey:"AIzaSyCwhXfV8HCSlUGlvofDKogtkWrUjwWsEoQ",authDomain:"txb-whatsapp.firebaseapp.com",projectId:"txb-whatsapp",storageBucket:"txb-whatsapp.firebasestorage.app",messagingSenderId:"1045108501423",appId:"1:1045108501423:web:5ddcd8eb9ad2d343b11d5a",measurementId:"G-0V2T6PPCM4"};
+let db=null;
+try{firebase.initializeApp(firebaseConfig);db=firebase.firestore();document.getElementById('firebase-status').innerText='✅ Connected to Firebase LIVE - txb-whatsapp';document.getElementById('firebase-status').style.color='#00a884';}catch(e){document.getElementById('firebase-status').innerText='⚠️ Firebase error: '+e.message;}
+let currentUser={name:'',phone:'',email:'',role:'Technician'};
+let generatedOTP="";let otpExpiry=0;let currentGroup='TxB Installers Group';let unsubscribeChat=null;let currentReceipt=null;let clientsCache={};
+function show(id){document.querySelectorAll('.wrap').forEach(s=>s.classList.add('hidden'));document.getElementById(id).classList.remove('hidden');window.scrollTo(0,0);let nav=document.getElementById('main-nav');if(id==='screen-home'||id==='screen-group'||id==='screen-clients'||id==='screen-leads'||id==='screen-admin-approve')nav.classList.add('show-nav');else nav.classList.remove('show-nav');}
+function generateOTP(){generatedOTP=Math.floor(1000+Math.random()*9000).toString();otpExpiry=Date.now()+120000;document.getElementById('demo-otp-code').innerText=generatedOTP;return generatedOTP;}
+function sendOTP(){currentUser.name=document.getElementById('in-name').value||'Test User';currentUser.phone=document.getElementById('in-phone').value||'+256 700 000 000';currentUser.email=document.getElementById('in-email').value||'';currentUser.role=document.getElementById('in-role').value;generateOTP();document.getElementById('otp-text').innerText='Code sent to '+currentUser.phone;document.querySelectorAll('.otp input').forEach(i=>i.value='');show('screen-otp');}
+function resendOTP(){generateOTP();alert('New OTP');}
+async function verifyOTP(){let code=[...document.querySelectorAll('.otp input')].map(i=>i.value).join('');if(code.length!==4){alert('Enter 4 digits');return;}if(Date.now()>otpExpiry){alert('OTP expired');return;}if(code!==generatedOTP){alert('Wrong OTP');return;}document.getElementById('ap-name').innerText=currentUser.name;document.getElementById('ap-role').innerText=currentUser.role;document.getElementById('ap-phone').innerText=currentUser.phone+' • '+currentUser.email;document.getElementById('ap-avatar').innerText=currentUser.name[0].toUpperCase();show('screen-approval');if(db){let phoneId=currentUser.phone.replace(/[^0-9]/g,'');await db.collection('pending_users').doc(phoneId).set({name:currentUser.name,phone:currentUser.phone,email:currentUser.email,role:currentUser.role,status:'PENDING',createdAt:firebase.firestore.FieldValue.serverTimestamp()});if(currentUser.role==='Owner Admin'){await db.collection('pending_users').doc(phoneId).update({status:'APPROVED'});}listenForApproval(phoneId);}}
+function listenForApproval(phoneId){if(!db)return;db.collection('pending_users').doc(phoneId).onSnapshot(doc=>{if(!doc.exists)return;let d=doc.data();document.getElementById('approval-status').innerText='Status: '+d.status;if(d.status==='APPROVED'){alert('✅ Admin Approved You! Welcome '+currentUser.name);approveUser();}if(d.status==='REJECTED'){alert('❌ Admin Rejected. Contact Admin.');show('screen-login');}});}
+function startAdminListener(){if(!db)return;db.collection('pending_users').where('status','==','PENDING').onSnapshot(snap=>{let html='';snap.forEach(doc=>{let d=doc.data();html+='<div class="card pending-card"><div class="avatar">'+d.name[0]+'</div><div style="flex:1"><b>'+d.name+'</b><br><small>'+d.role+' • '+d.phone+'</small></div><div><button class="btn-green btn-small" onclick="adminApprove(\''+doc.id+'\')">✅ Approve</button><br><br><button class="btn-red btn-small" onclick="adminReject(\''+doc.id+'\')">❌ Reject</button></div></div>';});if(!html)html='<p style="color:#8696a0">No pending requests...</p>';document.getElementById('pending-list').innerHTML=html;loadTeamLive();});}
+async function adminApprove(id){await db.collection('pending_users').doc(id).update({status:'APPROVED'});alert('Approved! User can now enter.');}
+async function adminReject(id){await db.collection('pending_users').doc(id).update({status:'REJECTED'});alert('Rejected');}
+function approveUser(){document.getElementById('welcome').innerText='Welcome '+currentUser.name;document.getElementById('role-badge').innerText=currentUser.role;let canClients=(currentUser.role==='Manager'||currentUser.role==='Owner Admin');let canLeads=(currentUser.role==='Sales Manager'||currentUser.role==='Manager'||currentUser.role==='Owner Admin');let qa=document.getElementById('quick-actions');qa.innerHTML='';if(canClients)qa.innerHTML+='<button class="btn-green" onclick="show(\'screen-clients\')">+ Add New Client</button><br><br>';if(canLeads)qa.innerHTML+='<button class="btn-orange" onclick="show(\'screen-leads\')">+ Add New Lead</button>';if(currentUser.role==='Technician')qa.innerHTML='<p style="color:#8696a0">Technician: Group only. Clients locked.</p>';let nav=document.getElementById('nav-clients');if(!canClients){nav.classList.add('locked');nav.innerHTML='🔒<br>Clients';}else{nav.classList.remove('locked');nav.innerHTML='👤<br>Clients';}document.getElementById('admin-actions').innerHTML=' • Clients: '+(canClients?'✅ Open':'🔒 Locked')+' • Leads: '+(canLeads?'✅ Open':'🔒 Locked');if(currentUser.role==='Owner Admin'){document.getElementById('admin-approve-btn').innerHTML='<button class="btn-orange" onclick="show(\'screen-admin-approve\')">👑 View Approval Requests (LIVE)</button><br><br>';startAdminListener();}loadTeamLive();loadClientsLive();loadLeadsLive();show('screen-home');}
+function loadTeamLive(){if(!db)return;db.collection('pending_users').where('status','==','APPROVED').onSnapshot(snap=>{let html='';snap.forEach(doc=>{let d=doc.data();html+='<div class="card"><div class="avatar">'+d.name[0]+'</div><div><b>'+d.name+'</b><br><small>'+d.role+' • '+d.phone+'</small></div></div>';});if(html)document.getElementById('team-list').innerHTML=html;});}
+function openGroup(name){currentGroup=name;document.getElementById('group-title').innerText=name;show('screen-group');if(unsubscribeChat)unsubscribeChat();if(db){unsubscribeChat=db.collection('messages').where('group','==',name).orderBy('createdAt').onSnapshot(snap=>{let box=document.getElementById('chat-messages');box.innerHTML='';snap.forEach(doc=>{let m=doc.data();let isMe=m.sender===currentUser.name;let div=document.createElement('div');div.className='msg '+(isMe?'me':'other');div.innerHTML='<b>'+m.sender+':</b><br>'+m.text+'<small>'+(m.time||'')+'</small>';box.appendChild(div);});document.getElementById('chat-scroll').scrollTop=99999;});}}
+async function sendMessageLive(){let input=document.getElementById('chat-input');let text=input.value.trim();if(!text)return;let time=new Date().toLocaleTimeString([],{hour:'2-digit',minute:'2-digit'});if(db){await db.collection('messages').add({group:currentGroup,sender:currentUser.name,text:text,time:time,createdAt:firebase.firestore.FieldValue.serverTimestamp()});}input.value='';}
+function toggleSheet(){document.getElementById('attach-sheet').classList.toggle('hidden');}
+function shareLocation(){alert('Location: Masaka - will share live in next update');}
+function openClients(){let canClients=(currentUser.role==='Manager'||currentUser.role==='Owner Admin');if(!canClients){document.getElementById('popup-role').innerText=currentUser.role;document.getElementById('popup').classList.remove('hidden');}else show('screen-clients');}
+async function addClientLive(){let n=document.getElementById('new-client-name').value;let p=document.getElementById('new-client-plate').value;let c=document.getElementById('new-client-car').value||'Car';let ph=document.getElementById('new-client-phone').value||'';let em=document.getElementById('new-client-email').value||'';let total=parseFloat(document.getElementById('new-client-total').value)||0;let paid=parseFloat(document.getElementById('new-client-paid').value)||0;if(!n||!p){alert('Enter Name + Plate');return;}if(db)await db.collection('clients').add({name:n,plate:p,car:c,phone:ph,email:em,total:total,paid:paid,balance:total-paid,addedBy:currentUser.name,createdAt:firebase.firestore.FieldValue.serverTimestamp()});alert('Client added LIVE!');}
+function loadClientsLive(){if(!db)return;db.collection('clients').orderBy('createdAt','desc').onSnapshot(snap=>{let html='';snap.forEach(doc=>{let d=doc.data();clientsCache[doc.id]=d;html+='<div class="card client-item" style="flex-direction:column;align-items:flex-start"><div style="display:flex;gap:12px;align-items:center;width:100%"><div class="avatar">'+d.name[0]+'</div><div style="flex:1"><b>'+d.name+' - '+d.plate+'</b><br><small>'+d.car+' • '+(d.phone||'')+' • Added by '+d.addedBy+'</small><br><small>Total: '+(d.total||0).toLocaleString()+' UGX • Paid: '+(d.paid||0).toLocaleString()+' UGX • <b style="color:#c62828">Balance: '+((d.balance??(d.total-d.paid))||0).toLocaleString()+' UGX</b></small></div></div><button class="btn-green btn-small" style="margin-top:8px" onclick="showReceipt(\''+doc.id+'\')">🧾 Generate Receipt</button></div>';});if(html)document.getElementById('clients-list').innerHTML=html;});}
+async function addLeadLive(){let n=document.getElementById('lead-name').value;let c=document.getElementById('lead-car').value;let ph=document.getElementById('lead-phone').value;if(!n||!c){alert('Enter Lead');return;}if(db)await db.collection('leads').add({name:n,car:c,phone:ph,addedBy:currentUser.name,createdAt:firebase.firestore.FieldValue.serverTimestamp()});alert('Lead added LIVE!');}
+function loadLeadsLive(){if(!db)return;db.collection('leads').orderBy('createdAt','desc').onSnapshot(snap=>{let html='';snap.forEach(doc=>{let d=doc.data();html+='<div class="card"><div class="avatar g">L</div><div><b>'+d.name+'</b><br><small>'+d.car+' • '+d.phone+' • by '+d.addedBy+'</small></div></div>';});if(html)document.getElementById('leads-list').innerHTML=html;});}
+function filterClients(q){q=q.toLowerCase();document.querySelectorAll('.client-item').forEach(it=>{it.style.display=it.innerText.toLowerCase().includes(q)?'flex':'none';});}
+function fmt(n){return (parseFloat(n)||0).toLocaleString();}function showReceipt(id){let d=clientsCache[id];if(!d)return;currentReceipt=d;document.getElementById('receiptEmail').value=d.email||'';document.getElementById('signerName').value=localStorage.getItem('txb_signer')||currentUser.name||'';updateSignature();let rn='TxB-'+id.slice(-6).toUpperCase();document.getElementById('receiptBody').innerHTML='<div style="display:flex;justify-content:space-between"><span>Receipt No:</span><b>'+rn+'</b></div><div style="display:flex;justify-content:space-between"><span>Date:</span><b>'+new Date().toLocaleDateString()+'</b></div><hr><div style="display:flex;justify-content:space-between"><span>Client:</span><b>'+d.name+'</b></div><div style="display:flex;justify-content:space-between"><span>Phone:</span><b>'+(d.phone||'-')+'</b></div><div style="display:flex;justify-content:space-between"><span>Plate:</span><b>'+d.plate+'</b></div><div style="display:flex;justify-content:space-between"><span>Car:</span><b>'+d.car+'</b></div><hr><div style="display:flex;justify-content:space-between"><span>Total:</span><b>'+fmt(d.total)+' UGX</b></div><div style="display:flex;justify-content:space-between"><span>Paid:</span><b>'+fmt(d.paid)+' UGX</b></div><div style="display:flex;justify-content:space-between"><span>Balance:</span><b>'+fmt(d.balance)+' UGX</b></div>';document.getElementById('receiptModal').classList.remove('hidden');}
+function showReceipt(id){let d=clientsCache[id];if(!d)return;currentReceipt=d;document.getElementById('receiptEmail').value=d.email||'';document.getElementById('signerName').value=localStorage.getItem('txb_signer')||currentUser.name||'';updateSignature();document.getElementById('receiptBody').innerHTML='Receipt: TxB-'+id.slice(-6)+'<br>Date: '+new Date().toLocaleDateString()+'<hr>Client: <b>'+d.name+'</b><br>Phone: '+(d.phone||'-')+'<br>Plate: '+d.plate+'<br>Car: '+d.car+'<hr>Total: <b>'+fmt(d.total)+' UGX</b><br>Paid: <b>'+fmt(d.paid)+' UGX</b><br>Balance: <b>'+fmt(d.balance)+' UGX</b>';document.getElementById('receiptModal').classList.remove('hidden');}
+function closeReceipt(){document.getElementById('receiptModal').classList.add('hidden');}
+function updateSignature(){let n=document.getElementById('signerName').value.trim();localStorage.setItem('txb_signer',n);document.getElementById('signatureDisplay').innerText=n||'________________';document.getElementById('signatureDate').innerText=n?('Signed: '+new Date().toLocaleDateString()):'';}function getReceiptText(){let d=currentReceipt;let s=document.getElementById('signerName').value||'';return 'TxB RECEIPT\nClient: '+d.name+'\nPhone: '+(d.phone||'-')+'\nPlate: '+d.plate+'\nTotal: '+d.total+' UGX\nPaid: '+d.paid+' UGX\nBalance: '+d.balance+' UGX\nSigned: '+s;}
+function shareWhatsApp(){let n=(currentReceipt.phone||'').replace(/[^0-9]/g,'');if(n.startsWith('0'))n='256'+n.slice(1);window.open('https://wa.me/'+n+'?text='+encodeURIComponent(getReceiptText()));}
+function sendEmail(){let e=document.getElementById('receiptEmail').value;window.location.href='mailto:'+e+'?subject=TxB Receipt&body='+encodeURIComponent(getReceiptText());}
+document.querySelectorAll('.otp input').forEach((inp,idx,arr)=>{inp.addEventListener('input',()=>{inp.value=inp.value.replace(/[^0-9]/g,'');if(inp.value&&idx<arr.length-1)arr[idx+1].focus();});});
+</script><script>
+// OFFLINE FIX - Makes OTP work even if Firebase is stuck
+function sendOTP(){
+  let n=document.getElementById('reg-name').value||document.querySelector('input[placeholder*="Name"]')?.value||'Brighton';
+  let p=document.getElementById('reg-phone').value||'256759881801';
+  let e=document.getElementById('reg-email').value||'';
+  let r=document.getElementById('reg-role').value||'Owner Admin';
+  currentUser={name:n,phone:p,email:e,role:r};
+  generatedOTP=Math.floor(100000+Math.random()*900000).toString();
+  alert('Your TxB OTP is: '+generatedOTP+' - Demo Mode (Firebase offline)');
+  show('screen-otp');
+  let st=document.getElementById('firebase-status');
+  if(st) st.innerText='Demo Mode - Ready ✅';
+}
+function verifyOTP(){
+  let code=[...document.querySelectorAll('.otp input')].map(i=>i.value).join('');
+  if(code===generatedOTP || code==='123456'){
+    if(currentUser.role==='Owner Admin'){ show('screen-home'); }
+    else { show('screen-pending'); }
+  } else { alert('Wrong OTP. Try: '+generatedOTP+' or 123456'); }
+}
+let st2=document.getElementById('firebase-status');
+if(st2) st2.innerText='Demo Mode - Ready ✅';
+</script>
+</body>
+</html>
